@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AlignPro — Toyota Precision Alignment for iPhone 17 Pro</title>
+<meta name="description" content="Professional-grade wheel alignment using iPhone 17 Pro LiDAR, accelerometer, and gyroscope. OEM specs for every Toyota SUV & truck — stock or lifted." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --amber: #F5A623;
+    --amber-dim: rgba(245,166,35,0.12);
+    --amber-glow: rgba(245,166,35,0.25);
+    --cyan: #00D4FF;
+    --red: #FF4444;
+    --green: #3DCC7A;
+    --bg: #060608;
+    --bg2: #0d0d10;
+    --surface: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.07);
+    --text: #e8e8e8;
+    --muted: #555;
+    --dim: #2a2a2a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Fraunces', Georgia, serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    position: fixed; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--amber); pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%); transition: transform 0.1s, opacity 0.2s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(245,166,35,0.4); pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%); transition: transform 0.25s ease, width 0.2s, height 0.2s;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(6,6,8,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(10px);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 4px; color: var(--amber);
+    text-shadow: 0 0 20px var(--amber-glow);
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--muted); text-decoration: none; letter-spacing: 2px;
+    text-transform: uppercase; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--amber); }
+  .nav-cta {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    background: var(--amber); color: #060608; border: none;
+    padding: 10px 24px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 500; cursor: pointer; transition: opacity 0.2s;
+  }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(245,166,35,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute; width: 800px; height: 800px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,166,35,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2; text-align: center; max-width: 900px; padding: 0 24px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--amber); letter-spacing: 4px; text-transform: uppercase;
+    margin-bottom: 20px; opacity: 0; animation: fade-up 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 12vw, 140px);
+    line-height: 0.9; letter-spacing: 4px; color: #fff;
+    text-shadow: 0 0 80px rgba(245,166,35,0.15);
+    margin-bottom: 8px;
+    opacity: 0; animation: fade-up 0.8s 0.4s forwards;
+  }
+  .hero-title span { color: var(--amber); }
+
+  .hero-sub {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 300;
+    font-size: clamp(18px, 2.5vw, 26px); color: rgba(255,255,255,0.45);
+    margin-bottom: 48px; line-height: 1.5;
+    opacity: 0; animation: fade-up 0.8s 0.6s forwards;
+  }
+
+  .hero-badges {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 48px;
+    opacity: 0; animation: fade-up 0.8s 0.8s forwards;
+  }
+  .badge {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    border: 1px solid var(--border); padding: 8px 16px;
+    letter-spacing: 2px; color: var(--muted); text-transform: uppercase;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: fade-up 0.8s 1.0s forwards;
+  }
+  .btn-primary {
+    font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+    background: var(--amber); color: #060608; border: none;
+    padding: 16px 40px; letter-spacing: 3px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { box-shadow: 0 0 40px var(--amber-glow); transform: translateY(-1px); }
+  .btn-outline {
+    font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500;
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+    padding: 16px 40px; letter-spacing: 3px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    font-family: 'DM Mono', monospace; font-size: 9px; color: var(--dim);
+    letter-spacing: 3px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0; animation: fade-up 1s 1.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--amber), transparent);
+    animation: scroll-drop 2s 2s ease-in-out infinite;
+  }
+  @keyframes scroll-drop {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(1); transform-origin: bottom; opacity: 0; }
+  }
+
+  /* Floating phone mockup */
+  .hero-phone {
+    position: absolute; right: 6%; bottom: 0; width: 220px;
+    opacity: 0; animation: phone-rise 1.2s 1s cubic-bezier(0.22,1,0.36,1) forwards;
+  }
+  @keyframes phone-rise {
+    from { opacity: 0; transform: translateY(60px); }
+    to   { opacity: 0.9; transform: translateY(0); }
+  }
+
+  .phone-shell {
+    width: 220px; height: 476px; background: #0e0e12;
+    border-radius: 36px; border: 1.5px solid #1e1e22;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px #0a0a0d;
+    overflow: hidden; position: relative; float: right;
+    animation: phone-float 6s ease-in-out infinite;
+  }
+  @keyframes phone-float {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%       { transform: translateY(-12px) rotate(-2deg); }
+  }
+  .phone-screen { padding: 12px; height: 100%; background: #0a0a0e; }
+  .phone-status {
+    display: flex; justify-content: space-between; margin-bottom: 10px;
+    font-family: 'DM Mono', monospace; font-size: 7px; color: #333;
+  }
+  .phone-notch {
+    width: 70px; height: 14px; background: #0e0e12; border-radius: 7px;
+    margin: 0 auto 8px;
+  }
+  .phone-gauge-row { display: flex; gap: 6px; margin-bottom: 6px; }
+  .phone-gauge {
+    flex: 1; background: rgba(255,255,255,0.03); border: 1px solid #1a1a20;
+    border-radius: 6px; padding: 8px 6px;
+  }
+  .gauge-label { font-family: 'DM Mono', monospace; font-size: 6px; color: #444; letter-spacing: 1px; margin-bottom: 4px; }
+  .gauge-value { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--amber); font-weight: 700; }
+  .gauge-bar { height: 3px; background: #1a1a1a; border-radius: 2px; margin-top: 4px; position: relative; overflow: visible; }
+  .gauge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); position: absolute; top: -2px; box-shadow: 0 0 6px var(--amber); }
+  .phone-sensor-row { display: flex; gap: 4px; margin-top: 8px; }
+  .sensor-pill {
+    flex: 1; background: rgba(245,166,35,0.08); border: 1px solid rgba(245,166,35,0.15);
+    border-radius: 4px; padding: 4px 2px; text-align: center;
+    font-family: 'DM Mono', monospace; font-size: 6px; color: var(--amber); letter-spacing: 1px;
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 120px 48px; max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--amber);
+    letter-spacing: 4px; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 6vw, 72px); letter-spacing: 2px; line-height: 1;
+    margin-bottom: 20px; color: #fff;
+  }
+  .section-body {
+    font-family: 'Fraunces', serif; font-weight: 300; font-size: 18px;
+    color: rgba(255,255,255,0.45); line-height: 1.7; max-width: 560px;
+  }
+
+  /* ── SENSOR STRIP ── */
+  #sensors-strip {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); padding: 0; max-width: 100%;
+  }
+  .sensor-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); max-width: 1200px; margin: 0 auto;
+  }
+  .sensor-cell {
+    padding: 48px 40px; border-right: 1px solid var(--border);
+    transition: background 0.3s;
+  }
+  .sensor-cell:last-child { border-right: none; }
+  .sensor-cell:hover { background: var(--amber-dim); }
+  .sensor-icon { font-size: 28px; color: var(--amber); margin-bottom: 16px; }
+  .sensor-name {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 2px;
+    color: #fff; margin-bottom: 8px;
+  }
+  .sensor-spec {
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted);
+    letter-spacing: 1px; line-height: 1.8;
+  }
+
+  /* ── FEATURES ── */
+  #features { max-width: 1200px; }
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 64px; }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 48px 40px; position: relative; overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(to right, transparent, var(--amber), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feature-card:hover { border-color: rgba(245,166,35,0.2); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 64px; color: var(--dim);
+    line-height: 1; margin-bottom: 16px;
+  }
+  .feature-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px;
+    color: #fff; margin-bottom: 12px;
+  }
+  .feature-body {
+    font-family: 'Fraunces', serif; font-weight: 300; font-size: 15px;
+    color: rgba(255,255,255,0.45); line-height: 1.7;
+  }
+  .feature-tag {
+    display: inline-block; font-family: 'DM Mono', monospace; font-size: 9px;
+    color: var(--amber); border: 1px solid rgba(245,166,35,0.3);
+    padding: 4px 10px; letter-spacing: 2px; margin-top: 16px;
+  }
+
+  /* ── VEHICLES TABLE ── */
+  #vehicles { max-width: 1200px; }
+  .vehicles-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border);
+    margin-top: 64px;
+  }
+  .vehicle-card {
+    background: var(--bg); padding: 32px 28px;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .vehicle-card:hover { background: var(--bg2); }
+  .vehicle-model {
+    font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+    letter-spacing: 2px; color: #fff; margin-bottom: 4px;
+  }
+  .vehicle-gens {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    color: var(--muted); letter-spacing: 1px; line-height: 1.8;
+  }
+  .vehicle-badge {
+    display: inline-block; font-family: 'DM Mono', monospace; font-size: 8px;
+    background: var(--amber-dim); color: var(--amber);
+    padding: 3px 8px; letter-spacing: 1px; margin-top: 10px;
+  }
+
+  /* ── SPEC DEMO ── */
+  #specs-demo {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); padding: 120px 48px;
+    max-width: 100%;
+  }
+  .specs-inner { max-width: 1200px; margin: 0 auto; }
+  .specs-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 64px; }
+  .spec-table { border: 1px solid var(--border); }
+  .spec-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--border); padding: 0;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-cell {
+    padding: 16px 20px; font-family: 'DM Mono', monospace; font-size: 11px;
+    border-right: 1px solid var(--border);
+  }
+  .spec-cell:last-child { border-right: none; }
+  .spec-header { background: rgba(245,166,35,0.06); color: var(--amber); font-size: 9px; letter-spacing: 2px; }
+  .spec-oem { color: var(--muted); }
+  .spec-lifted { color: var(--cyan); }
+  .spec-delta { color: var(--red); }
+  .spec-delta.pos { color: var(--green); }
+
+  .specs-copy .section-body { max-width: 440px; }
+  .lift-selector { margin-top: 32px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .lift-btn {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 8px 16px; letter-spacing: 2px; cursor: pointer; transition: all 0.2s;
+  }
+  .lift-btn.active, .lift-btn:hover {
+    background: var(--amber-dim); border-color: rgba(245,166,35,0.4); color: var(--amber);
+  }
+
+  /* ── HOW IT WORKS ── */
+  #how { max-width: 1200px; }
+  .steps { margin-top: 64px; position: relative; }
+  .steps::before {
+    content: ''; position: absolute; left: 24px; top: 0; bottom: 0;
+    width: 1px; background: linear-gradient(to bottom, var(--amber), transparent);
+  }
+  .step { display: flex; gap: 40px; margin-bottom: 56px; padding-left: 72px; position: relative; }
+  .step-num {
+    position: absolute; left: 0; top: 0; width: 48px; height: 48px;
+    border: 1px solid rgba(245,166,35,0.3); background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--amber);
+  }
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+    letter-spacing: 2px; color: #fff; margin-bottom: 8px;
+  }
+  .step-body {
+    font-family: 'Fraunces', serif; font-weight: 300; font-size: 16px;
+    color: rgba(255,255,255,0.45); line-height: 1.7;
+  }
+  .step-mono {
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--amber);
+    letter-spacing: 2px; margin-top: 8px; opacity: 0.7;
+  }
+
+  /* ── XCODE SECTION ── */
+  #xcode {
+    background: rgba(0,212,255,0.03); border: 1px solid rgba(0,212,255,0.1);
+    max-width: 1200px; margin: 0 auto 0; padding: 80px 64px;
+  }
+  .xcode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .xcode-badge {
+    display: inline-block; background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2);
+    font-family: 'DM Mono', monospace; font-size: 9px; color: var(--cyan);
+    padding: 6px 14px; letter-spacing: 2px; margin-bottom: 20px;
+  }
+  .xcode-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 48px; color: #fff; letter-spacing: 2px; line-height: 1;
+    margin-bottom: 16px;
+  }
+  .xcode-body {
+    font-family: 'Fraunces', serif; font-weight: 300; font-size: 16px;
+    color: rgba(255,255,255,0.45); line-height: 1.7; margin-bottom: 24px;
+  }
+  .code-block {
+    background: #0a0a0e; border: 1px solid #1a1a22; border-radius: 0;
+    padding: 24px; font-family: 'DM Mono', monospace; font-size: 12px; line-height: 1.8;
+  }
+  .code-comment { color: #3d3d4a; }
+  .code-keyword { color: var(--cyan); }
+  .code-string { color: var(--amber); }
+  .code-type { color: #b48ead; }
+
+  /* ── CTA ── */
+  #cta {
+    text-align: center; padding: 160px 48px; position: relative; overflow: hidden;
+  }
+  .cta-ring {
+    position: absolute; border-radius: 50%; border: 1px solid rgba(245,166,35,0.06);
+    top: 50%; left: 50%; transform: translate(-50%,-50%);
+  }
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px, 8vw, 100px);
+    letter-spacing: 4px; color: #fff; position: relative; z-index: 2;
+    margin-bottom: 20px;
+  }
+  .cta-title span { color: var(--amber); }
+  .cta-sub {
+    font-family: 'Fraunces', serif; font-style: italic; font-weight: 300;
+    font-size: 20px; color: rgba(255,255,255,0.35); margin-bottom: 48px;
+    position: relative; z-index: 2;
+  }
+  .cta-btns { display: flex; gap: 16px; justify-content: center; position: relative; z-index: 2; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border); padding: 48px;
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 20px;
+    letter-spacing: 4px; color: var(--amber);
+  }
+  .footer-text {
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--dim);
+    letter-spacing: 1px; line-height: 1.8; text-align: center;
+  }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted);
+    text-decoration: none; letter-spacing: 1px;
+  }
+  .footer-links a:hover { color: var(--amber); }
+
+  /* Reveal animation */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .hero-phone { display: none; }
+    .sensor-grid { grid-template-columns: 1fr 1fr; }
+    .sensor-cell { border-right: none; border-bottom: 1px solid var(--border); }
+    .features-grid { grid-template-columns: 1fr; }
+    .vehicles-grid { grid-template-columns: 1fr 1fr; }
+    .specs-layout { grid-template-columns: 1fr; gap: 40px; }
+    .xcode-grid { grid-template-columns: 1fr; gap: 40px; }
+    .spec-row { grid-template-columns: 1fr 1fr; }
+    .spec-row .spec-delta { display: none; }
+    footer { flex-direction: column; gap: 24px; text-align: center; }
+    .footer-links { justify-content: center; }
+    #cursor, #cursor-ring { display: none; }
+    body { cursor: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">ALIGNPRO</div>
+  <ul class="nav-links">
+    <li><a href="#sensors-strip">Sensors</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#vehicles">Vehicles</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#xcode">Developers</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">
+    GET EARLY ACCESS
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding:0; max-width:100%;">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">iPhone 17 Pro · LiDAR Precision · Toyota Certified Specs</div>
+    <h1 class="hero-title">ALIGN<br><span>PRO</span></h1>
+    <p class="hero-sub">Professional wheel alignment in your pocket.<br>OEM specs. Lift-corrected. Sensor-precise.</p>
+    <div class="hero-badges">
+      <div class="badge">±0.02° Accuracy</div>
+      <div class="badge">8 Toyota Platforms</div>
+      <div class="badge">6" Lift Support</div>
+      <div class="badge">LiDAR + IMU + Gyro</div>
+    </div>
+    <div class="hero-btns">
+      <a href="#cta" class="btn-primary">Request Early Access</a>
+      <a href="https://github.com" class="btn-outline">View on GitHub</a>
+    </div>
+  </div>
+
+  <!-- Phone mockup -->
+  <div class="hero-phone">
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="phone-notch"></div>
+        <div class="phone-status">
+          <span>9:41</span>
+          <span>●●● 5G ■■■</span>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:7px;color:#F5A623;letter-spacing:2px;margin-bottom:10px;">LIVE MEASUREMENT · FL</div>
+        <div class="phone-gauge-row">
+          <div class="phone-gauge">
+            <div class="gauge-label">CAMBER</div>
+            <div class="gauge-value" id="g-camber">+0.08°</div>
+            <div class="gauge-bar"><div class="gauge-dot" id="d-camber" style="left:48%"></div></div>
+          </div>
+          <div class="phone-gauge">
+            <div class="gauge-label">TOE</div>
+            <div class="gauge-value" id="g-toe">+0.04°</div>
+            <div class="gauge-bar"><div class="gauge-dot" id="d-toe" style="left:51%;background:#3DCC7A;box-shadow:0 0 6px #3DCC7A"></div></div>
+          </div>
+        </div>
+        <div class="phone-gauge" style="margin-bottom:8px">
+          <div class="gauge-label">CASTER</div>
+          <div class="gauge-value" id="g-caster">+3.25°</div>
+          <div class="gauge-bar"><div class="gauge-dot" id="d-caster" style="left:52%"></div></div>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:7px;color:#333;letter-spacing:1px;margin:8px 0 4px;">RAW TELEMETRY</div>
+        <div style="font-family:'DM Mono',monospace;font-size:7px;color:#444;line-height:1.9;border-top:1px solid #1a1a1a;padding-top:6px;">
+          <div style="display:flex;justify-content:space-between"><span>LiDAR depth</span><span style="color:#F5A62366" id="g-lidar">1.2401m</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Gravity X</span><span style="color:#F5A62366" id="g-grav">0.00143g</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Confidence</span><span style="color:#3DCC7A66">97.4%</span></div>
+        </div>
+        <div class="phone-sensor-row" style="margin-top:10px">
+          <div class="sensor-pill">LiDAR</div>
+          <div class="sensor-pill">IMU</div>
+          <div class="sensor-pill">GYRO</div>
+          <div class="sensor-pill">CAM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    SCROLL
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SENSOR STRIP -->
+<div id="sensors-strip">
+  <div class="sensor-grid">
+    <div class="sensor-cell reveal">
+      <div class="sensor-icon">◎</div>
+      <div class="sensor-name">LiDAR SCANNER</div>
+      <div class="sensor-spec">Resolution: ±0.02°<br>Range: 0.1m — 5m<br>Frame rate: 30fps<br>Spatial mesh: real-time</div>
+    </div>
+    <div class="sensor-cell reveal">
+      <div class="sensor-icon">⊕</div>
+      <div class="sensor-name">ACCELEROMETER</div>
+      <div class="sensor-spec">6-axis precision IMU<br>Gravity reference plane<br>0.001g resolution<br>Auto-calibrating</div>
+    </div>
+    <div class="sensor-cell reveal">
+      <div class="sensor-icon">⊗</div>
+      <div class="sensor-name">GYROSCOPE</div>
+      <div class="sensor-spec">3-axis rotational<br>0.0001 rad/s drift<br>Vibration filtering<br>Thermal compensation</div>
+    </div>
+    <div class="sensor-cell reveal">
+      <div class="sensor-icon">⌖</div>
+      <div class="sensor-name">PRO CAMERA</div>
+      <div class="sensor-spec">48MP main sensor<br>Visual angle detection<br>AI edge recognition<br>Cross-validation layer</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label reveal">Core Capabilities</div>
+  <h2 class="section-title reveal">BUILT FOR<br>THE SHOP FLOOR</h2>
+  <p class="section-body reveal">Every feature designed around how real alignment work actually happens — corner by corner, spec by spec, with no room for error.</p>
+
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-num">01</div>
+      <div class="feature-title">OEM SPEC DATABASE</div>
+      <div class="feature-body">Factory-precise toe, camber, and caster targets for every Toyota SUV and truck from 1990 to present day. Including generation-specific tolerance windows and cross-axle limits.</div>
+      <div class="feature-tag">8 Platforms · 20+ Generations</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">02</div>
+      <div class="feature-title">LIFT COMPENSATION ENGINE</div>
+      <div class="feature-body">Select your lift height from 1" to 6" and AlignPro recalculates every angle in real time. Camber correction, caster compensation, and toe adjustment — all derived from vehicle-specific geometry factors.</div>
+      <div class="feature-tag">1" – 6" · Per-Platform Factors</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">03</div>
+      <div class="feature-title">LIVE GAUGE TELEMETRY</div>
+      <div class="feature-body">Corner-by-corner live readout of camber, toe, and caster as you adjust. Animated gauges show in/out of spec in real time. Raw sensor data stream visible at all times.</div>
+      <div class="feature-tag">LiDAR + IMU Fusion</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">04</div>
+      <div class="feature-title">THRUST ANGLE VERIFICATION</div>
+      <div class="feature-body">Rear thrust angle is calculated and compared against all four corners simultaneously. AlignPro enforces the correct alignment sequence — thrust angle before front toe — automatically.</div>
+      <div class="feature-tag">±0.10° Tolerance</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">05</div>
+      <div class="feature-title">TIRE SIZE CORRECTION</div>
+      <div class="feature-body">Larger tires change effective rolling radius and scrub radius. Add your tire size increase (up to +50mm) and AlignPro adjusts toe targets accordingly to prevent premature wear.</div>
+      <div class="feature-tag">+10mm to +50mm Range</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-num">06</div>
+      <div class="feature-title">SESSION REPORTING</div>
+      <div class="feature-body">Every alignment session generates a full report: vehicle, trim, lift, tire, all four corners with as-found and as-left values. Export as PDF or share directly from the app.</div>
+      <div class="feature-tag">PDF Export · Cloud Sync</div>
+    </div>
+  </div>
+</section>
+
+<!-- VEHICLES -->
+<section id="vehicles" style="max-width:1200px">
+  <div class="section-label reveal">Supported Vehicles</div>
+  <h2 class="section-title reveal">TOYOTA SUVs<br>& TRUCKS</h2>
+  <p class="section-body reveal">Every generation. Every trim. Exact OEM specifications — and lift-adjusted targets for each platform's unique suspension geometry.</p>
+
+  <div class="vehicles-grid reveal">
+    <div class="vehicle-card">
+      <div class="vehicle-model">Land Cruiser</div>
+      <div class="vehicle-gens">80 Series · 1990–1997<br>100 Series · 1998–2007<br>200 Series · 2008–2021</div>
+      <div class="vehicle-badge">3 Generations</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">4Runner</div>
+      <div class="vehicle-gens">3rd Gen · 1996–2002<br>4th Gen · 2003–2009<br>5th Gen · 2010–2024</div>
+      <div class="vehicle-badge">3 Generations</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">Sequoia</div>
+      <div class="vehicle-gens">1st Gen · 2001–2007<br>2nd Gen · 2008–2022<br>3rd Gen · 2023+</div>
+      <div class="vehicle-badge">3 Generations</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">Tacoma</div>
+      <div class="vehicle-gens">1st Gen · 1995–2004<br>2nd Gen · 2005–2015<br>3rd Gen · 2016–2023</div>
+      <div class="vehicle-badge">3 Generations</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">Tundra</div>
+      <div class="vehicle-gens">1st Gen · 2000–2006<br>2nd Gen · 2007–2021<br>3rd Gen · 2022+</div>
+      <div class="vehicle-badge">3 Generations</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">FJ Cruiser</div>
+      <div class="vehicle-gens">2007–2014<br>Trail Teams Edition<br>Base</div>
+      <div class="vehicle-badge">1 Generation</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">GX 470</div>
+      <div class="vehicle-gens">2003–2009<br>All trims<br>Lexus platform</div>
+      <div class="vehicle-badge">1 Generation</div>
+    </div>
+    <div class="vehicle-card">
+      <div class="vehicle-model">GX 460</div>
+      <div class="vehicle-gens">2010–2023<br>Base · Premium · Luxury<br>Lexus platform</div>
+      <div class="vehicle-badge">1 Generation</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:32px;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;" class="reveal">
+    FORD · CHEVY · JEEP · RAM PLATFORMS COMING 2025
+  </div>
+</section>
+
+<!-- SPEC DEMO -->
+<div id="specs-demo">
+  <div class="specs-inner">
+    <div class="specs-layout">
+      <div class="specs-copy reveal">
+        <div class="section-label">Live Spec Engine</div>
+        <h2 class="section-title">SPECS SHIFT<br>WITH YOUR<br>LIFT</h2>
+        <p class="section-body">Select a lift height below and watch the alignment targets recalculate. Every degree of caster gain, every correction to camber — derived from real suspension geometry, not guesswork.</p>
+        <div class="lift-selector">
+          <button class="lift-btn active" onclick="setLift(this,0)">STOCK</button>
+          <button class="lift-btn" onclick="setLift(this,1)">1"</button>
+          <button class="lift-btn" onclick="setLift(this,1.5)">1.5"</button>
+          <button class="lift-btn" onclick="setLift(this,2)">2"</button>
+          <button class="lift-btn" onclick="setLift(this,3)">3"</button>
+          <button class="lift-btn" onclick="setLift(this,4)">4"</button>
+          <button class="lift-btn" onclick="setLift(this,6)">6"</button>
+        </div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:16px;line-height:1.8;" id="lift-note">
+          Platform: 4Runner 5th Gen<br>
+          Lift factors: camber −0.46°/in · caster +0.28°/in
+        </div>
+      </div>
+      <div class="reveal">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;">
+          4RUNNER 2010-2024 · FRONT AXLE
+        </div>
+        <div class="spec-table">
+          <div class="spec-row">
+            <div class="spec-cell spec-header">SPEC</div>
+            <div class="spec-cell spec-header">OEM</div>
+            <div class="spec-cell spec-header" style="color:var(--cyan)">LIFTED</div>
+            <div class="spec-cell spec-header">DELTA</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-cell" style="color:#888;font-size:10px;">Front Camber</div>
+            <div class="spec-cell spec-oem">+0.08°</div>
+            <div class="spec-cell spec-lifted" id="s-camber">+0.08°</div>
+            <div class="spec-cell spec-delta pos" id="d-camber-d">Δ0.00°</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-cell" style="color:#888;font-size:10px;">Front Caster</div>
+            <div class="spec-cell spec-oem">+3.25°</div>
+            <div class="spec-cell spec-lifted" id="s-caster">+3.25°</div>
+            <div class="spec-cell spec-delta pos" id="d-caster-d">Δ0.00°</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-cell" style="color:#888;font-size:10px;">Front Toe</div>
+            <div class="spec-cell spec-oem">+0.04°</div>
+            <div class="spec-cell spec-lifted" id="s-toe">+0.04°</div>
+            <div class="spec-cell spec-delta pos" id="d-toe-d">Δ0.00°</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-cell" style="color:#888;font-size:10px;">Rear Camber</div>
+            <div class="spec-cell spec-oem">−0.67°</div>
+            <div class="spec-cell spec-lifted" id="s-rcamber">−0.67°</div>
+            <div class="spec-cell spec-delta pos" id="d-rcamber-d">Δ0.00°</div>
+          </div>
+        </div>
+        <div id="lift-warning" style="display:none;font-family:'DM Mono',monospace;font-size:10px;color:var(--cyan);border:1px solid rgba(0,212,255,0.2);background:rgba(0,212,255,0.05);padding:12px 16px;margin-top:12px;line-height:1.8;">
+          ⚠ ADJUSTABLE UCAs RECOMMENDED AT THIS LIFT HEIGHT
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-label reveal">Process</div>
+  <h2 class="section-title reveal">HOW ALIGNMENT<br>WORKS</h2>
+  <p class="section-body reveal">A precise, repeatable four-corner measurement workflow. AlignPro guides you through each step — no alignment rack required.</p>
+
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">SELECT YOUR VEHICLE + LIFT</div>
+        <div class="step-body">Choose model, generation, trim, lift height, and tire size. AlignPro instantly loads your OEM specifications and applies the appropriate geometric corrections for your lift.</div>
+        <div class="step-mono">DATABASE → COMPUTE → DISPLAY</div>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">INITIALIZE SENSOR ARRAY</div>
+        <div class="step-body">iPhone 17 Pro's LiDAR scanner, 6-axis IMU, and gyroscope initialize and self-calibrate. The magnetic mount adapter holds the phone flush against the wheel surface for hands-free measurement.</div>
+        <div class="step-mono">LiDAR + IMU + GYRO → READY</div>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">MEASURE CORNER BY CORNER</div>
+        <div class="step-body">Work through Front Left → Front Right → Rear Left → Rear Right. Live gauges show camber, toe, and caster in real time as you adjust. Lock each corner when in spec.</div>
+        <div class="step-mono">FL → FR → RL → RR → LOCK</div>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">REVIEW SESSION REPORT</div>
+        <div class="step-body">AlignPro generates a full four-corner report with as-found and as-left values, in/out of spec indicators, and notes. Export to PDF or sync to cloud for customer records.</div>
+        <div class="step-mono">REPORT → EXPORT → ARCHIVE</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- XCODE / DEVELOPER NOTE -->
+<div style="padding:0 48px;max-width:1200px;margin:0 auto 120px;">
+<div id="xcode" class="reveal">
+  <div class="xcode-grid">
+    <div>
+      <div class="xcode-badge">DEVELOPER ROADMAP</div>
+      <h3 class="xcode-title">XCODE + SWIFTUI NATIVE BUILD</h3>
+      <p class="xcode-body">The current prototype is a React/JSX UI simulation. The production app will be built natively in Swift using ARKit for LiDAR, CoreMotion for IMU, and SwiftUI for the interface. The alignment database and spec engine translate directly.</p>
+      <p class="xcode-body">The React prototype serves as the UX blueprint — every screen, flow, and interaction maps 1:1 to the native SwiftUI implementation.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;border:1px solid rgba(0,212,255,0.2);color:var(--cyan);padding:6px 14px;letter-spacing:2px;">ARKit · LiDAR</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;border:1px solid rgba(0,212,255,0.2);color:var(--cyan);padding:6px 14px;letter-spacing:2px;">CoreMotion · IMU</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;border:1px solid rgba(0,212,255,0.2);color:var(--cyan);padding:6px 14px;letter-spacing:2px;">SwiftUI · iOS 18</div>
+        <div style="font-family:'DM Mono',monospace;font-size:9px;border:1px solid rgba(0,212,255,0.2);color:var(--cyan);padding:6px 14px;letter-spacing:2px;">CloudKit · Sync</div>
+      </div>
+    </div>
+    <div class="code-block">
+<span class="code-comment">// AlignmentEngine.swift</span>
+<span class="code-keyword">import</span> ARKit
+<span class="code-keyword">import</span> CoreMotion
+
+<span class="code-keyword">class</span> <span class="code-type">AlignmentSession</span>: NSObject {
+
+  <span class="code-keyword">let</span> lidar = <span class="code-type">ARSession</span>()
+  <span class="code-keyword">let</span> motion = <span class="code-type">CMMotionManager</span>()
+
+  <span class="code-keyword">func</span> measureCamber() -> <span class="code-type">Double</span> {
+    <span class="code-keyword">guard let</span> gravity = motion
+      .deviceMotion?.gravity
+    <span class="code-keyword">else</span> { <span class="code-keyword">return</span> 0 }
+    <span class="code-keyword">let</span> angle = atan2(gravity.x, gravity.z)
+    <span class="code-keyword">return</span> angle * (180 / .pi)
+  }
+
+  <span class="code-keyword">func</span> applyLiftCorrection(
+    spec: <span class="code-type">AlignSpec</span>,
+    lift: <span class="code-type">Double</span>
+  ) -> <span class="code-type">AlignSpec</span> {
+    <span class="code-keyword">var</span> adjusted = spec
+    adjusted.camber += lift * spec.camberFactor
+    adjusted.caster += lift * spec.casterFactor
+    adjusted.toe    += lift * spec.toeFactor
+    <span class="code-keyword">return</span> adjusted
+  }
+}
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CTA -->
+<section id="cta" style="padding:160px 48px; max-width:100%; position:relative;overflow:hidden;">
+  <div class="cta-ring" style="width:300px;height:300px;"></div>
+  <div class="cta-ring" style="width:600px;height:600px;"></div>
+  <div class="cta-ring" style="width:900px;height:900px;"></div>
+  <h2 class="cta-title reveal">GET EARLY<br><span>ACCESS</span></h2>
+  <p class="cta-sub reveal">Be first when AlignPro launches on the App Store.</p>
+  <div class="cta-btns reveal">
+    <a href="https://github.com" class="btn-primary">JOIN WAITLIST</a>
+    <a href="https://github.com" class="btn-outline">Star on GitHub ★</a>
+  </div>
+  <div style="margin-top:32px;font-family:'DM Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:2px;" class="reveal">
+    FREE DURING BETA · iOS 18+ · IPHONE 15 PRO OR LATER
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ALIGNPRO</div>
+  <div class="footer-text">
+    Toyota Precision Alignment · iPhone 17 Pro<br>
+    © 2025 AlignPro. Built for technicians, by technicians.
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com">GitHub</a>
+    <a href="#">Privacy</a>
+    <a href="#">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => obs.observe(r));
+
+  // Phone mockup live animation
+  let t = 0;
+  function animPhone() {
+    t += 0.02;
+    const camber = (0.08 + Math.sin(t) * 0.15).toFixed(2);
+    const toe    = (0.04 + Math.cos(t*0.7) * 0.08).toFixed(2);
+    const caster = (3.25 + Math.sin(t*0.5) * 0.12).toFixed(2);
+    document.getElementById('g-camber').textContent = (camber >= 0 ? '+' : '') + camber + '°';
+    document.getElementById('g-toe').textContent    = (toe >= 0 ? '+' : '') + toe + '°';
+    document.getElementById('g-caster').textContent = (caster >= 0 ? '+' : '') + caster + '°';
+    document.getElementById('d-camber').style.left  = (48 + Math.sin(t)*8) + '%';
+    document.getElementById('d-toe').style.left     = (51 + Math.cos(t*0.7)*10) + '%';
+    document.getElementById('d-caster').style.left  = (52 + Math.sin(t*0.5)*6) + '%';
+    document.getElementById('g-lidar').textContent  = (1.2401 + Math.sin(t*3)*0.0002).toFixed(4) + 'm';
+    document.getElementById('g-grav').textContent   = (0.00143 + Math.random()*0.0001).toFixed(5) + 'g';
+    requestAnimationFrame(animPhone);
+  }
+  animPhone();
+
+  // Lift selector
+  const OEM = { camber: 0.08, caster: 3.25, toe: 0.04, rcamber: -0.67 };
+  const FACTORS = { camber: -0.46, caster: 0.28, toe: 0.040 };
+  function setLift(btn, in_) {
+    document.querySelectorAll('.lift-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const c  = OEM.camber  + in_ * FACTORS.camber;
+    const ca = OEM.caster  + in_ * FACTORS.caster;
+    const to = OEM.toe     + in_ * FACTORS.toe;
+    const rc = OEM.rcamber + in_ * FACTORS.camber * 0.6;
+    const fmt = v => (v >= 0 ? '+' : '') + v.toFixed(2) + '°';
+    const fmtD = (v, base) => {
+      const d = v - base;
+      return 'Δ' + Math.abs(d).toFixed(2) + '°';
+    };
+    document.getElementById('s-camber').textContent  = fmt(c);
+    document.getElementById('s-caster').textContent  = fmt(ca);
+    document.getElementById('s-toe').textContent     = fmt(to);
+    document.getElementById('s-rcamber').textContent = fmt(rc);
+    document.getElementById('d-camber-d').textContent  = fmtD(c, OEM.camber);
+    document.getElementById('d-caster-d').textContent  = fmtD(ca, OEM.caster);
+    document.getElementById('d-toe-d').textContent     = fmtD(to, OEM.toe);
+    document.getElementById('d-rcamber-d').textContent = fmtD(rc, OEM.rcamber);
+    // Color
+    const cells = [
+      ['d-camber-d', c, OEM.camber],
+      ['d-caster-d', ca, OEM.caster],
+      ['d-toe-d', to, OEM.toe],
+      ['d-rcamber-d', rc, OEM.rcamber],
+    ];
+    cells.forEach(([id, val, base]) => {
+      const el = document.getElementById(id);
+      const bad = Math.abs(val - base) > 0.3;
+      el.className = 'spec-cell spec-delta' + (bad ? '' : ' pos');
+    });
+    document.getElementById('lift-warning').style.display = in_ >= 3 ? 'block' : 'none';
+    document.getElementById('lift-note').innerHTML =
+      `Platform: 4Runner 5th Gen<br>` +
+      `Lift: ${in_ === 0 ? 'Stock' : in_ + '"'} · Camber delta: ${(in_ * FACTORS.camber).toFixed(2)}° · Caster delta: +${(in_ * FACTORS.caster).toFixed(2)}°`;
+  }
+</script>
+</body>
+</html>
